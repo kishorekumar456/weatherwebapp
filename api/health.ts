@@ -1,5 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getConfiguredApiKey } from '../src/utils/weatherService';
+
+function getConfiguredApiKey(): string | null {
+  const raw = process.env.OPENWEATHERMAP_API_KEY?.trim() ?? '';
+  if (!raw || raw.startsWith('MY_') || raw === 'YOUR_API_KEY') {
+    return null;
+  }
+  return raw;
+}
 
 export default function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'GET') {

@@ -86,15 +86,19 @@ export default function App() {
           units: targetUnits,
         });
         const response = await fetch(`/api/weather?${params.toString()}`);
-        const payload = (await response.json()) as
-          | WeatherDashboardData
-          | { error?: string };
+        const contentType = response.headers.get('content-type') ?? '';
+        const payload: WeatherDashboardData | { error?: string } | null =
+          contentType.includes('application/json')
+            ? ((await response.json()) as
+                | WeatherDashboardData
+                | { error?: string })
+            : null;
 
-        if (!response.ok || !('current' in payload)) {
+        if (!response.ok || !payload || !('current' in payload)) {
           const message =
-            'error' in payload && typeof payload.error === 'string'
+            payload && 'error' in payload && typeof payload.error === 'string'
               ? payload.error
-              : 'Unable to retrieve weather for that city.';
+              : `Weather service returned an error (HTTP ${response.status}). Please try again.`;
           setApiError(message);
           return;
         }
